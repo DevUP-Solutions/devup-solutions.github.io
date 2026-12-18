@@ -1,71 +1,42 @@
 ---
 layout: post
-title: "You Can Only Fix What You Can See"
-description: "\"Are we affected?\" is an inventory question. What the November API Management advisory showed about having an overview of your Azure environment, and four questions to answer for every resource."
+title: "What did we say we’d fix after go-live?"
+description: "The Azure permissions, credentials and public endpoints we meant to revisit after release, and how to start closing those gaps."
 date: 2026-12-18 09:00:00 +0100
 categories: [Helium, Security]
-tags: [Azure, API Management, Security, Key Vault, Governance, Health Check]
+tags: [Azure, API Management, Security, Managed Identity, Governance, Health Check]
 author: "Mattias Lögdberg"
 comments: true
 ---
 
-In November, everyone running Azure API Management got the same question from their manager, their customer or their security team:
+In September, Microsoft wrote about an Azure incident where attackers used compromised application identities to delete resources, including a Function App and a Key Vault. What stuck with me was that the identities already had the Azure permissions needed to do it. [Microsoft’s incident write-up](https://www.microsoft.com/en-us/security/blog/2026/09/25/storm-3168-agentic-driven-cloud-attacks-using-compromised-service-principals/)
 
-> Are we affected?
+I can see how those permissions end up there. You’re trying to get an integration working, you’ve spent half the morning on access, and someone gives the application Contributor on the resource group. It works. You say you’ll come back and figure out what it actually needs.
 
-The short answer: if that question takes days to answer, the advisory is not your biggest problem. The missing overview is.
+Then it’s Friday, the release goes out, and everyone moves on. Six months later, the integration is still working. Who’s going back to look at the permissions?
 
-## What the advisory asked of us
+## How long can we leave it like that?
 
-On 22 November, Microsoft told customers about a security issue in the API Management Classic tiers. Microsoft had already closed it, on 19 November. What remained was our part: find the instances that were not network isolated, and rotate every secret they held or pointed to, including the ones in Key Vault. I wrote about the details in [Microsoft Fixed the Platform. The Configuration Is Still Ours.]({% post_url 2026-11-24-azure-api-management-advisory-fix-the-configuration %})
+In November, Microsoft reported that attackers were using automation to find exposed secrets and using stolen application credentials to access Entra tenants and connected Azure resources. The API Management advisory that same month left teams working out what was exposed, which credentials they needed to rotate, and what depended on them. [Microsoft’s write-up on exposed secrets](https://www.microsoft.com/en-us/security/blog/2026/11/05/threat-actors-use-agentic-ai-tooling-to-find-and-abuse-exposed-secrets/) · [Our API Management advisory post]({% post_url 2026-11-24-azure-api-management-advisory-fix-the-configuration %})
 
-Rotating a secret is known work. There is a guide for it.
+That’s the bit I keep thinking about. Someone can start using a stolen credential while we’re still trying to find the person who knows why the application has access in the first place. And that person might remember the release perfectly well. They just thought we’d fixed it by now.
 
-To get there, you first had to know:
+## Pick the application you just thought of
 
-- Which instances do we have, and on which tier?
-- Were they isolated, with the right ports locked down?
-- Which secrets do they hold, and which do they reference?
-- Which systems do those secrets open?
-- Who owns each of them?
+I’d start with one Azure application where the team already knows there’s some work left to do. Open the App Service or Function App and look at three things.
 
-None of those are security questions. They are inventory questions.
+- **What can its identity do?** If the application has Contributor on the resource group, find out what it actually needs. An app that only reads blobs from one container gives you a pretty clear place to start.
+- **Where are we still using keys?** Check how the app connects to storage, databases and APIs. Pick one connection where you can move to managed identity and test it.
+- **What did we open up for testing?** Look at the endpoints that are still reachable from the internet. Find out who calls them today and whether they still need that access.
 
-## Without the overview, every advisory becomes a project
+![A Function App that only reads blobs can use Storage Blob Data Reader scoped to one container in place of Contributor on the resource group.]({{ '/assets/images/azure-function-app-permissions.svg' | relative_url }})
 
-Microsoft listed the potentially impacted resources in Azure Service Health, and that helped. But a list of resources doesn't tell you what a secret opens, or who can approve changing it.
+Some of those changes need a conversation with another team. Others are things someone can fix and test this week. Start with one where you know who owns it and how to check that the application still works afterwards.
 
-So somebody starts a spreadsheet. Somebody else searches for the person who built the integration four years ago. When the work is done, the spreadsheet is forgotten, and the next advisory starts from zero.
+## Where Helium helps
 
-I don't think this is carelessness. Azure environments grow one project at a time. Each decision made sense when it was made. Nobody was asked to keep the whole picture.
+The part I want Helium to take off the team is going through Azure resource by resource just to find where to start. Helium checks the configuration every day and brings back findings tied to specific resources, with steps you can take. Maybe it’s an API Management backend still using an API key. Maybe it’s an App Service with public access enabled and nobody remembers why.
 
-## This time it was API Management
+The team decides what the application needs, makes the change and tests it. The next Helium scan verifies the configuration. If you need that first pass across your subscriptions, that’s what we use our [Azure Health Check](https://www.devup.solutions/campaign/azure-health-check) for.
 
-Next time it will be another service. The questions will be almost the same.
-
-For every resource, we should be able to answer four things:
-
-1. **Is it exposed?** Who can reach it, and from where?
-2. **What does it hold?** Keys, secrets, certificates, data.
-3. **Who owns it?** A person or a team, not "the project".
-4. **What did we agree it should look like?** Without an agreed target, nobody can say whether the configuration is wrong.
-
-The fourth is the one I would push hardest for. A finding without a target is an opinion. A finding against something the team has agreed on is a task.
-
-## A picture from last year is not a picture
-
-Configuration changes every week. Somebody opens public access to test something. A key is added because the deadline is tomorrow. A documented environment starts to age the day the document is saved.
-
-That is why we built Helium to check configuration every day. It shows what is configured, what should be fixed, and how to fix it. It does not tell you whether somebody has read a secret. For that, you still need your logs.
-
-But it does mean that "are we affected?" doesn't have to start with an empty spreadsheet.
-
-## Try it before the holidays
-
-Pick one service you depend on. Set a timer for ten minutes and answer the four questions above.
-
-If you make it, good. Do the next one in January.
-
-If you don't, you have found your first task for 2027, and you found it in a quiet week instead of during an incident.
-
-If you want help with the whole environment, that is what our [Azure Health Check](https://www.devup.solutions/campaign/azure-health-check) is for: prioritized findings, a ranked plan and a walkthrough with your team. It needs read-only access and one kickoff call, and most are delivered within 14 days.
+If an application came to mind while you were reading this, I’d start there. Pick one thing you said you’d fix after go-live and see how much work it actually is.
