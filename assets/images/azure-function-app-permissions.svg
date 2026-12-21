@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="462" viewBox="0 0 760 462" role="img" aria-labelledby="title description">
+  <title id="title">What does the Function App need access to?</title>
+  <desc id="description">Comparison of Contributor on the resource group with Storage Blob Data Reader on the one container the Function App needs to read.</desc>
+  <rect x="1" y="1" width="758" height="460" rx="22" fill="#F4F8FD" stroke="#D3E1F0" stroke-width="2"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="380" y="57" text-anchor="middle" fill="#00182F" font-size="29" font-weight="700">What does the Function App need?</text>
+    <rect x="255" y="91" width="250" height="58" rx="12" fill="#00182F"/>
+    <text x="380" y="127" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="700">Function App identity</text>
+    <path d="M380 149v34H202v27 M380 183h178v27" fill="none" stroke="#637D98" stroke-width="3"/>
+    <path d="m195 205 7 9 7-9 M551 205l7 9 7-9" fill="none" stroke="#637D98" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="35" y="225" width="334" height="195" rx="14" fill="#FFFFFF" stroke="#D3E1F0" stroke-width="2"/>
+    <rect x="391" y="225" width="334" height="195" rx="14" fill="#E5F0FE" stroke="#99BFF0" stroke-width="2"/>
+    <g fill="#00182F">
+      <text x="61" y="268" font-size="22">Temporary grant</text>
+      <text x="61" y="314" font-size="28" font-weight="700">Contributor</text>
+      <text x="61" y="357" font-size="23">Scope: resource group</text>
+      <text x="417" y="268" font-size="22">If the app only reads blobs</text>
+      <text x="417" y="311" font-size="26" font-weight="700">Storage Blob</text>
+      <text x="417" y="341" font-size="26" font-weight="700">Data Reader</text>
+      <text x="417" y="382" font-size="23">Scope: one container</text>
+    </g>
+  </g>
+</svg>
